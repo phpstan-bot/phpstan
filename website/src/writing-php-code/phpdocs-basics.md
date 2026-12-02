@@ -881,3 +881,10 @@ class FooClass extends BaseClass {}
 class BarClass extends BaseClass {}
 class BazClass extends BaseClass {} // Error: Type BazClass is not allowed to be a subtype of BaseClass.
 ```
+
+`@psalm-inheritors` is an alias of `@phpstan-sealed` and behaves exactly the same, so code annotated for Psalm is checked too:
+
+```php
+/** @psalm-inheritors FooClass|BarClass */
+interface BaseInterface {}
+```
