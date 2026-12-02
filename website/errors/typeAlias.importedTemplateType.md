@@ -22,30 +22,55 @@ class Collection
  */
 class Importer
 {
+	/** @param TList $items */
+	public function process(array $items): void
+	{
+	}
 }
 ```
 
 ## Why is it reported?
 
-A type alias defined with `@phpstan-type` can refer to template types of its class. When such an alias is imported into another class with `@phpstan-import-type`, the template type has no concrete value there, because the importing class does not know which `Collection<...>` is meant. The template is replaced with its bound instead. In the example above, `TList` becomes `list<object>` in `Importer`, which is probably not what was intended.
+The type alias `TList` is defined as `list<T>`, where `T` is a template type of `Collection`. Inside `Collection`, `T` stands for whatever type the collection is parameterized with. When the alias is imported into another class with `@phpstan-import-type`, there is no `Collection<...>` instance to take `T` from, so `T` resolves to its bound. In the example above, `TList` in `Importer` means `list<object>`, which is probably not what the author intended.
 
-This rule is currently available in [bleeding edge](/blog/what-is-bleeding-edge).
+This check is currently available in [bleeding edge](/blog/what-is-bleeding-edge).
 
 ## How to fix it
 
-Write the type with the concrete type in the importing class instead of importing the alias:
+Define the alias in the importing class with a concrete type:
 
 ```diff-php
  /**
 - * @phpstan-import-type TList from Collection
-+ * @phpstan-type TList list<Foo>
++ * @phpstan-type TList list<\stdClass>
   */
  class Importer
  {
+ 	/** @param TList $items */
+ 	public function process(array $items): void
+ 	{
+ 	}
  }
 ```
 
-Alternatively, make the alias in the source class independent of its template types, so that it means the same thing everywhere it is imported:
+If the importing class should be generic too, declare its own template and define the alias there:
+
+```diff-php
+ /**
+- * @phpstan-import-type TList from Collection
++ * @template T of object
++ * @phpstan-type TList list<T>
+  */
+ class Importer
+ {
+ 	/** @param TList $items */
+ 	public function process(array $items): void
+ 	{
+ 	}
+ }
+```
+
+If the alias does not need to be generic, define it in the source class without referring to the template:
 
 ```diff-php
  /**

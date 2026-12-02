@@ -1,6 +1,6 @@
 ---
 title: "generics.circularBound"
-shortDescription: "Bound of a template type refers back to the template type itself, directly or through other templates."
+shortDescription: "Bound of a @template type refers back to the template itself, directly or through other templates."
 ignorable: true
 ---
 
@@ -12,48 +12,54 @@ ignorable: true
 /**
  * @template A of B
  * @template B of A
+ * @param A $a
+ * @param B $b
  */
-class Pair
+function doFoo($a, $b): void
 {
-
 }
 ```
 
 ## Why is it reported?
 
-The bound of a template type (`@template T of Bound`) restricts which types the template can be replaced with. In the example above, the bound of `A` is `B` and the bound of `B` is `A`, so neither bound can be resolved to an actual type. The cycle is shown in the error message, for example `A → B → A`. A template bounded by itself, like `@template T of T`, is circular too.
+The bound of a template type (the type after `of` in `@template T of Bound`) limits which types the template can be replaced with. When the bound refers back to the template itself, either directly (`@template T of T`) or through a chain of other templates (`A of B`, `B of A`), the bound never resolves to a concrete type. The constraint is meaningless and the template cannot be resolved properly.
 
-The same check applies to templates of functions, methods, interfaces, traits, `@method` tags, and generic callable and `Closure` types in PHPDocs, for example `callable<A of B, B of A>(A): B`.
+The error message shows the cycle, for example `A → B → A`.
+
+The same check applies to `@template` tags on functions, methods, classes, interfaces and traits, to templates of `@method` tags, and to templates declared by generic `callable` and `Closure` types in PHPDoc (e.g. `callable<A of B, B of A>(A): B`).
 
 ## How to fix it
 
 Break the cycle by giving at least one of the templates a bound that does not depend on the others:
 
 ```diff-php
+ <?php declare(strict_types = 1);
+
  /**
 - * @template A of B
 + * @template A of object
   * @template B of A
+  * @param A $a
+  * @param B $b
   */
- class Pair
+ function doFoo($a, $b): void
  {
-
  }
 ```
 
 If the bound is not needed, remove it:
 
 ```diff-php
- /**
-- * @template A of B
-- * @template B of A
-+ * @template A
-+ * @template B of A
-  */
- class Pair
- {
+ <?php declare(strict_types = 1);
 
+ /**
+  * @template A of B
+- * @template B of A
++ * @template B
+  * @param A $a
+  * @param B $b
+  */
+ function doFoo($a, $b): void
+ {
  }
 ```
-
-Learn more about template types in [Generics in PHP using PHPDocs](/blog/generics-in-php-using-phpdocs).
