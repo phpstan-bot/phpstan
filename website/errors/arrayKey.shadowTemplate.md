@@ -1,6 +1,6 @@
 ---
 title: "arrayKey.shadowTemplate"
-shortDescription: "Template type declared by an array key in a PHPDoc type shadows a template type from the enclosing function, class, or type."
+shortDescription: "Template declared by an array key in a PHPDoc type shadows a template type that is already in scope."
 ignorable: true
 ---
 
@@ -9,50 +9,54 @@ ignorable: true
 ```php
 <?php declare(strict_types = 1);
 
-class Foo
+class Config
 {
-
 	/**
 	 * @template K of string
 	 * @param array<K of 'a'|'b', list<K>> $values
 	 */
-	public function doFoo(array $values): void
+	public function set(array $values): void
 	{
 	}
-
 }
 ```
 
 ## Why is it reported?
 
-An array type can declare its own template type in its key, as in `array<K of 'a'|'b', list<K>>` or `array{a: int, ...<K of string, list<K>>}`. The value type can then refer to the specific key being accessed. See [General arrays](/writing-php-code/phpdoc-types#general-arrays) for details.
+The key of a general array (`array<K of ..., V>`, `non-empty-array<K of ..., V>`), of a `class-string-map<T of ..., V>`, or of the extra keys in an unsealed array shape (`array{a: int, ...<K of ..., V>}`) can declare its own template type. The value type can then refer to the specific key being accessed. See [PHPDoc Types](/writing-php-code/phpdoc-types#general-arrays) for details.
 
-In the example above, the array key declares a template named `K`, but the method already has a `@template K`. Inside the array type, `K` now refers to the key template, not to the method's template, so it's unclear which one is meant. The same applies when the name collides with a `@template` of the enclosing class, or with a template declared by an enclosing callable or array type.
+When such a key template uses the same name as a template type already in scope -- a `@template` of the enclosing function, method, or class, or a template of an enclosing generic callable or array key -- the new template hides the outer one. Every reference to the name inside the array type then means the key template, not the outer `@template`, which is almost never intended and makes the PHPDoc confusing to read.
+
+In the example above, the method declares `@template K of string` and the array key declares another `K of 'a'|'b'`. The `list<K>` value type refers to the key template, not to the method template.
 
 ## How to fix it
 
-Rename the template declared by the array key so it does not collide with templates already in scope:
+Rename the template declared by the array key so it does not collide with the template in scope:
 
 ```diff-php
- /**
-  * @template K of string
-- * @param array<K of 'a'|'b', list<K>> $values
-+ * @param array<TKey of 'a'|'b', list<TKey>> $values
-  */
- public function doFoo(array $values): void
+ <?php declare(strict_types = 1);
+
+ class Config
  {
+ 	/**
+ 	 * @template K of string
+-	 * @param array<K of 'a'|'b', list<K>> $values
++	 * @param array<Key of 'a'|'b', list<Key>> $values
+ 	 */
+ 	public function set(array $values): void
+ 	{
+ 	}
  }
 ```
 
-If the array is supposed to use the enclosing template instead of declaring a new one, drop the `of` bound from the key. A key without `of`, such as `array<K, list<K>>`, refers to the existing template:
+If the array was meant to use the outer template instead of declaring a new one, drop the `of` bound from the key so it refers to the existing template:
 
 ```diff-php
- /**
-  * @template K of string
-- * @param array<K of 'a'|'b', list<K>> $values
-+ * @param array<K, list<K>> $values
-  */
- public function doFoo(array $values): void
- {
- }
+ 	/**
+ 	 * @template K of string
+-	 * @param array<K of 'a'|'b', list<K>> $values
++	 * @param array<K, list<K>> $values
+ 	 */
 ```
+
+The same applies to generic callables; see [callable.shadowTemplate](/error-identifiers/callable.shadowTemplate).
