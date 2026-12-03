@@ -68,7 +68,7 @@ jobs:
               "argument.type": {
                 "PHPStan\\Rules\\Functions\\CallToFunctionParametersRule": {
                   "phpstan/phpstan-src": [
-                    "https://github.com/phpstan/phpstan-src/blob/2.2.x/src/Rules/FunctionCallParametersCheck.php#L280"
+                    "https://github.com/phpstan/phpstan-src/blob/2.4.x/src/Rules/FunctionCallParametersCheck.php#L280"
                   ]
                 }
               }
@@ -81,7 +81,7 @@ jobs:
 
             ## Step 2: Clone required repositories
 
-            Clone only the repositories referenced by the affected identifiers. Extract the branch name from the GitHub URLs (e.g., `blob/2.2.x/` → branch `2.2.x`).
+            Clone only the repositories referenced by the affected identifiers. Extract the branch name from the GitHub URLs (e.g., `blob/2.4.x/` → branch `2.4.x`).
 
           Use shallow clones to save time:
 
@@ -90,7 +90,7 @@ jobs:
             ```
 
           The possible repositories are:
-            - `phpstan/phpstan-src` (typically branch `2.2.x`)
+            - `phpstan/phpstan-src` (typically branch `2.4.x`)
             - `phpstan/phpstan-strict-rules`
             - `phpstan/phpstan-deprecation-rules`
             - `phpstan/phpstan-doctrine`
@@ -220,7 +220,7 @@ jobs:
           push-to-fork: phpstan-bot/phpstan
           branch-suffix: random
           delete-branch: true
-          base: 2.3.x
+          base: 2.4.x
           title: "Update Error Docs"
           body: ${{ steps.claude-summary.outputs.pr_body }}
           committer: "phpstan-bot <ondrej+phpstanbot@mirtes.cz>"

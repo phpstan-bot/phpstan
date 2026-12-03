@@ -71,7 +71,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: phpstan/phpstan
-          ref: 2.3.x
+          ref: 2.4.x
           persist-credentials: false
 
       - name: "Fetch the error from Honeybadger"
@@ -307,7 +307,7 @@ jobs:
           branch-token: ${{ secrets.PHPSTAN_BOT_FORK_TOKEN }}
           token: ${{ secrets.PHPSTAN_BOT_PR_TOKEN }}
           push-to-fork: phpstan-bot/phpstan
-          base: 2.3.x
+          base: 2.4.x
           branch: "claude/honeybadger-fault-${{ inputs.honeybadger-fault-id }}"
           delete-branch: true
           title: ${{ steps.claude-summary.outputs.pr_title }}
