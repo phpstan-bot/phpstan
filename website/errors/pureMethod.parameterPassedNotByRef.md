@@ -29,6 +29,8 @@ The `@pure-unless-parameter-passed` tag marks a method as pure *unless* an argum
 
 A parameter passed by value cannot produce a side effect just by being passed — the method only receives a copy. The tag therefore has no meaning on a by-value parameter. This mirrors [`pureFunction.parameterPassedNotByRef`](/error-identifiers/pureFunction.parameterPassedNotByRef) for functions.
 
+This check also applies to abstract methods and interface methods, which have no body. Their PHPDoc declares the purity contract that every implementation inherits, so a contradictory signature is reported there too. For methods without a body, this is currently available in [Bleeding Edge](/blog/what-is-bleeding-edge).
+
 ## How to fix it
 
 If the method has no side effects, mark it as pure instead:

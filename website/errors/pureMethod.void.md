@@ -24,6 +24,8 @@ A method marked as `@phpstan-pure` must not have side effects and must return a 
 
 The exception is constructors, which are allowed to be pure and return void because their purpose is to initialize an object.
 
+This check also applies to abstract methods and interface methods, which have no body. Their PHPDoc declares the purity contract that every implementation inherits, so a contradictory signature is reported there too. For methods without a body, this is currently available in [Bleeding Edge](/blog/what-is-bleeding-edge).
+
 ## How to fix it
 
 If the method performs side effects, remove the `@phpstan-pure` annotation:

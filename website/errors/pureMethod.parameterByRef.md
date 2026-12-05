@@ -28,6 +28,8 @@ A method marked as `@phpstan-pure` must not have side effects and must always re
 
 Even if the method does not actually modify the referenced parameter, the mere presence of a by-reference parameter signals that the method's contract allows mutation, which is incompatible with purity.
 
+This check also applies to abstract methods and interface methods, which have no body. Their PHPDoc declares the purity contract that every implementation inherits, so a contradictory signature is reported there too. For methods without a body, this is currently available in [Bleeding Edge](/blog/what-is-bleeding-edge).
+
 ## How to fix it
 
 Remove the by-reference parameter and return the computed value instead:

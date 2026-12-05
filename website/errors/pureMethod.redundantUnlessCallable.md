@@ -37,6 +37,8 @@ The `@pure-unless-callable-is-impure` tag marks a method as pure *except* when t
 
 Here the parameter `$f` is typed as `pure-callable`, which guarantees it is always pure. Because the only condition that could make the method impure can never happen, the tag has no effect: the method is unconditionally pure. Marking it `@pure-unless-callable-is-impure` is misleading and hides the fact that the method can simply be declared `@phpstan-pure`.
 
+This check also applies to abstract methods and interface methods, which have no body. Their PHPDoc declares the purity contract that every implementation inherits, so a contradictory signature is reported there too. For methods without a body, this is currently available in [Bleeding Edge](/blog/what-is-bleeding-edge).
+
 ## How to fix it
 
 Replace `@pure-unless-callable-is-impure` with `@phpstan-pure`:

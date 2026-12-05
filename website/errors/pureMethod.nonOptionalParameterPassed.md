@@ -16,7 +16,7 @@ class Replacer
 	 * @param-out int $count
 	 * @pure-unless-parameter-passed $count
 	 */
-	public function replace(string $subject, int &$count): string // ERROR: Method Replacer::replace() is marked @pure-unless-parameter-passed for parameter $count, but $count is not optional, so method Replacer::replace() is never pure.
+	public function replace(string $subject, int &$count): string // ERROR: Method Replacer::replace() is marked @pure-unless-parameter-passed for parameter $count, but $count is not optional.
 	{
 		$count = 1;
 
@@ -31,6 +31,8 @@ class Replacer
 The `@pure-unless-parameter-passed` tag marks a method as pure *unless* an argument is passed for the named by-reference parameter. Calls that omit the argument are pure, calls that pass it write into the caller's variable.
 
 Here `$count` has no default value, so every call has to pass it. The condition under which the method would be pure can never be met, which makes the tag meaningless — the method is effectively always impure. This mirrors [`pureFunction.nonOptionalParameterPassed`](/error-identifiers/pureFunction.nonOptionalParameterPassed) for functions.
+
+This check also applies to abstract methods and interface methods, which have no body. Their PHPDoc declares the purity contract that every implementation inherits, so a contradictory signature is reported there too. For methods without a body, this is currently available in [Bleeding Edge](/blog/what-is-bleeding-edge).
 
 ## How to fix it
 
